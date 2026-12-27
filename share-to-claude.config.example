@@ -1,0 +1,62 @@
+#===============================================================================
+# share-to-claude.config - configuration for share-to-claude.sh
+# Setup:  cp share-to-claude.config.example share-to-claude.config, edit with vi, chmod 660.
+# Syntax: sourced by bash (it is code): KEY="value", no spaces around the "=".
+#         ${SCRIPT_DIR} and ${SCRIPT_NAME} can be used in values.
+# No secrets here: the SSH key is a separate file (SSH_KEY below).
+#===============================================================================
+
+# Config format version. Must match the script, otherwise it aborts (exit code 3).
+# Do not change by hand; adjust it only after following the release notes.
+CONFIG_VERSION="1"
+
+#===============================================================================
+# 1. REQUIRED - set these on every source system
+#===============================================================================
+
+# CLIENT_IP: the only address that may access the shared directories.
+# Format: one IPv4 address. Example: 192.0.2.10
+CLIENT_IP="192.0.2.10"
+
+# CLIENT_USER: user on the client that accepts the SSH key and has sudo without password.
+# Format: user name. Example: user
+CLIENT_USER="user"
+
+#===============================================================================
+# 2. OPTIONAL - empty means "not used"
+#===============================================================================
+
+# SOURCE_NAME: name of this system on the client (<MOUNT_BASE>/<name>/<directory>).
+# Format: letters, digits, "-" and "_". Empty: short host name. Example: fileserver
+SOURCE_NAME=""
+
+#===============================================================================
+# 3. DEFAULTS - change only in individual cases
+#===============================================================================
+
+# SSH_PORT: SSH port of the client. Default: 22
+SSH_PORT="22"
+
+# SSH_TIMEOUT: seconds to wait for the SSH connection. Default: 10
+SSH_TIMEOUT="10"
+
+# EXPORT_OPTIONS: NFS options added to every share. The script itself sets ro/rw
+# and the user mapping. Format: see "man exports". Default: sync,no_subtree_check
+EXPORT_OPTIONS="sync,no_subtree_check"
+
+# MOUNT_BASE: shares appear on the client as <MOUNT_BASE>/<SOURCE_NAME>/<directory>.
+# Format: absolute path without trailing slash. Default: /mnt
+MOUNT_BASE="/mnt"
+
+# MOUNT_OPTIONS: NFS mount options on the client, added to ro/rw. "hard" lets a
+# running job wait while this system is unreachable. Format: see "man nfs".
+# Default: hard,nosuid,nodev,retry=0
+MOUNT_OPTIONS="hard,nosuid,nodev,retry=0"
+
+# MOUNT_TIMEOUT: seconds before mounting or unmounting is given up. Default: 30
+MOUNT_TIMEOUT="30"
+
+# SSH_KEY: private key for the client (chmod 600, root:root, directory chmod 700).
+# Use one key per source system. On the client, limit it in authorized_keys:
+#   restrict,from="<address of this system>" ssh-ed25519 ...
+SSH_KEY="/root/.secrets/${SCRIPT_NAME}.key"
